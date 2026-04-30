@@ -1,0 +1,243 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Uighur Shop</title>
+
+<style>
+body{
+  margin:0;
+  font-family:Arial;
+  background:#0f172a;
+  color:#fff;
+}
+
+/* БУРГЕР */
+.burger{
+  position:fixed;
+  top:10px;
+  right:15px;
+  font-size:24px;
+  z-index:1000;
+  cursor:pointer;
+}
+
+/* МЕНЮ */
+.menu{
+  position:fixed;
+  top:0;
+  right:-250px;
+  width:250px;
+  height:100%;
+  background:#111;
+  padding:20px;
+  transition:0.3s;
+}
+.menu.active{right:0;}
+
+.menu div{
+  margin:15px 0;
+  cursor:pointer;
+}
+
+/* КАРУСЕЛЬ */
+.slider{
+  height:200px;
+  position:relative;
+  overflow:hidden;
+}
+.slide{
+  position:absolute;
+  width:100%;
+  height:200px;
+  object-fit:cover;
+  opacity:0;
+  transition:0.5s;
+}
+.active{opacity:1;}
+
+/* КАТЕГОРИИ */
+.categories{
+  display:flex;
+  gap:10px;
+  padding:10px;
+}
+.cat{
+  background:#1e293b;
+  padding:8px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+/* ТОВАРЫ */
+.products{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  padding:10px;
+}
+.card{
+  background:#1e293b;
+  padding:10px;
+  border-radius:10px;
+}
+.card img{width:100%;border-radius:10px;}
+
+button{
+  width:100%;
+  padding:6px;
+  background:#22c55e;
+  border:none;
+  border-radius:6px;
+  color:white;
+}
+
+/* ОРНАМЕНТ ВНИЗУ */
+.ornament{
+  height:350px;
+  background:url('ornament.jpg') center/cover no-repeat;
+}
+
+/* АДМИН КНОПКА (НЕЗАМЕТНО) */
+.admin-btn{
+  text-align:center;
+  font-size:12px;
+  opacity:0.4;
+  margin:10px;
+  cursor:pointer;
+}
+
+/* МОДАЛКА */
+.modal{
+  display:none;
+  position:fixed;
+  top:0;
+  left:0;
+  width:100%;
+  height:100%;
+  background:rgba(0,0,0,0.8);
+  justify-content:center;
+  align-items:center;
+}
+.box{
+  background:#1e293b;
+  padding:20px;
+  border-radius:10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="burger" onclick="toggleMenu()">☰</div>
+
+<div class="menu" id="menu">
+  <div onclick="filter('all')">Все</div>
+  <div onclick="filter('dishes')">Посуда</div>
+  <div onclick="filter('clothes')">Одежда</div>
+</div>
+
+<!-- КАРУСЕЛЬ -->
+<div class="slider" id="slider"></div>
+
+<!-- КАТЕГОРИИ -->
+<div class="categories">
+  <div class="cat" onclick="filter('dishes')">Посуда</div>
+  <div class="cat" onclick="filter('clothes')">Одежда</div>
+</div>
+
+<!-- ТОВАРЫ -->
+<div class="products" id="products"></div>
+
+<!-- ОРНАМЕНТ -->
+<div class="ornament"></div>
+
+<!-- АДМИН -->
+<div class="admin-btn" onclick="openModal()">system</div>
+
+<div class="modal" id="modal">
+  <div class="box">
+    <input id="code" placeholder="код">
+    <button onclick="login()">Войти</button>
+  </div>
+</div>
+
+<script>
+let products = JSON.parse(localStorage.getItem("products")) || [
+  {name:"Тарелка",price:2000,cat:"dishes",img:"https://via.placeholder.com/150"},
+  {name:"Футболка",price:5000,cat:"clothes",img:"https://via.placeholder.com/150"}
+];
+
+let slides = JSON.parse(localStorage.getItem("slides")) || [
+  "https://via.placeholder.com/400x200?text=Акция",
+  "https://via.placeholder.com/400x200?text=Новинка"
+];
+
+function save(){
+  localStorage.setItem("products",JSON.stringify(products));
+  localStorage.setItem("slides",JSON.stringify(slides));
+}
+
+/* КАРУСЕЛЬ */
+function renderSlider(){
+  let html="";
+  slides.forEach((s,i)=>{
+    html+=`<img src="${s}" class="slide ${i==0?'active':''}">`;
+  });
+  document.getElementById("slider").innerHTML=html;
+}
+renderSlider();
+
+let i=0;
+setInterval(()=>{
+  let all=document.querySelectorAll(".slide");
+  all[i].classList.remove("active");
+  i=(i+1)%all.length;
+  all[i].classList.add("active");
+},3000);
+
+/* ТОВАРЫ */
+function render(list){
+  let html="";
+  list.forEach(p=>{
+    html+=`
+      <div class="card">
+        <img src="${p.img}">
+        <h4>${p.name}</h4>
+        <p>${p.price} тг</p>
+        <button onclick="order('${p.name}',${p.price})">Заказать</button>
+      </div>`;
+  });
+  document.getElementById("products").innerHTML=html;
+}
+render(products);
+
+function filter(cat){
+  if(cat=="all") render(products);
+  else render(products.filter(p=>p.cat==cat));
+}
+
+function order(name,price){
+  let text=`Здравствуйте! ${name} ${price}тг`;
+  window.open(`https://wa.me/77000000000?text=`+encodeURIComponent(text));
+}
+
+/* МЕНЮ */
+function toggleMenu(){
+  document.getElementById("menu").classList.toggle("active");
+}
+
+/* АДМИН */
+function openModal(){
+  document.getElementById("modal").style.display="flex";
+}
+function login(){
+  if(document.getElementById("code").value=="7777"){
+    location.href="admin.html";
+  }else alert("ошибка");
+}
+</script>
+
+</body>
+</html>
